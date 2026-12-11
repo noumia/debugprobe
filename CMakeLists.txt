@@ -50,7 +50,7 @@ target_include_directories(debugprobe PRIVATE src)
 
 # add version
 add_custom_target(version
-        ${CMAKE_SOURCE_DIR}/get-version.sh
+        ash ${CMAKE_SOURCE_DIR}/get-version.sh
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
 )
 
@@ -85,6 +85,22 @@ target_link_libraries(debugprobe PRIVATE
         FreeRTOS-Kernel
         FreeRTOS-Kernel-Heap1
 )
+
+if (XIAO)
+    pico_enable_stdio_uart(debugprobe 0)
+    target_compile_definitions(debugprobe PRIVATE XIAO_PINOUT=1 NO_STDIO_UART=1 XIAO_NOUART=1)
+    set_target_properties(debugprobe PROPERTIES 
+        OUTPUT_NAME "debugprobe_xiao"
+    )
+endif ()
+
+if (ZERO)
+    pico_enable_stdio_uart(debugprobe 0)
+    target_compile_definitions(debugprobe PRIVATE ZERO_PINOUT=1 NO_STDIO_UART=1 ZERO_NOUART=1)
+    set_target_properties(debugprobe PROPERTIES 
+        OUTPUT_NAME "debugprobe_zero"
+    )
+endif ()
 
 pico_set_binary_type(debugprobe copy_to_ram)
 
